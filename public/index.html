@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RERDMS | Advanced Dispatch</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js for Aggregation Data Visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">🚨 RERDMS</div>
+      <p class="subtitle">MongoDB Demo</p>
+      <ul class="nav-links">
+        <li><a href="#" class="active" onclick="showSection('dashboard', this)">📊 Aggregation Dashboard</a></li>
+        <li><a href="#" onclick="showSection('report-incident', this)">📝 New Incident (Embed)</a></li>
+        <li><a href="#" onclick="showSection('view-incidents', this)">📡 Active Dispatch (Atomicity)</a></li>
+        <li><a href="#" onclick="showSection('view-units', this)">🚑 Fleet Units (References)</a></li>
+      </ul>
+
+      <div class="dbms-log-container">
+        <h4><span class="pulse"></span> Live DBMS Queries</h4>
+        <div id="db-logs" class="db-logs"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Dashboard Section -->
+      <section id="dashboard" class="section active">
+        <div class="section-header">
+          <h2>Live Aggregation Analytics</h2>
+          <button class="btn secondary sm" onclick="loadStats()">Refresh Aggregations</button>
+        </div>
+
+        <div class="stats-grid" id="stats-summary">
+          <!-- Text counters -->
+        </div>
+
+        <div class="charts-container">
+          <div class="chart-card">
+            <h3>Incidents by Severity ($group)</h3>
+            <canvas id="severityChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <h3>Incidents by Type ($group, $sort)</h3>
+            <canvas id="typeChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Report Incident Section -->
+      <section id="report-incident" class="section">
+        <div class="section-header">
+          <h2>Create Incident (Caller Embedding)</h2>
+        </div>
+        <div class="card form-card">
+          <p class="feature-explainer">🔹 <strong>DBMS Feature:</strong> The Caller document is embedded tightly inside
+            the Incident document to avoid expensive JOINs later.</p>
+          <form id="incident-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Caller Name</label>
+                <input type="text" id="caller_name" placeholder="John Doe" required>
+              </div>
+              <div class="form-group">
+                <label>Caller Phone</label>
+                <input type="text" id="caller_phone" placeholder="555-0199" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Incident Type</label>
+                <select id="type" required>
+                  <option value="Fire">Fire</option>
+                  <option value="Medical Emergency">Medical Emergency</option>
+                  <option value="Accident">Accident</option>
+                  <option value="Crime">Crime</option>
+                  <option value="Natural Disaster">Natural Disaster</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Severity</label>
+                <select id="severity" required>
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Location (Indexed Field)</label>
+              <input type="text" id="location" placeholder="123 Main St" required>
+            </div>
+            <button type="submit" class="btn primary w-full">Insert Document into MongoDB</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- View & Assign Incidents Section -->
+      <section id="view-incidents" class="section">
+        <div class="section-header">
+          <h2>Active Dispach (Transaction Atomicity)</h2>
+          <button class="btn secondary sm" onclick="loadIncidents()">Run Indexed Query</button>
+        </div>
+        <p class="feature-explainer">🔹 <strong>DBMS Feature:</strong> This fetches incidents instantly using an index
+          on the `status` field. Assigning a unit triggers a MongoDB atomic transaction (Sessions).</p>
+        <div class="incidents-list" id="incidents-container">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- View Response Units Section -->
+      <section id="view-units" class="section">
+        <div class="section-header">
+          <h2>Global Fleet Database (Referencing)</h2>
+          <button class="btn secondary sm" onclick="loadUnits()">Fetch Database</button>
+        </div>
+        <p class="feature-explainer">🔹 <strong>DBMS Feature:</strong> These units are stored in their own collection so
+          multiple incidents can reference them, preventing data duplication.</p>
+        <div class="units-grid" id="units-container">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

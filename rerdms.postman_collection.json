@@ -1,0 +1,95 @@
+{
+    "info": {
+        "name": "RERDMS API Postman Tests",
+        "description": "API Tests for the Real-Time Emergency Response DBMS Project.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. Create Caller",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "http://localhost:5000/api/callers",
+                    "protocol": "http",
+                    "host": [
+                        "localhost"
+                    ],
+                    "port": "5000",
+                    "path": [
+                        "api",
+                        "callers"
+                    ]
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"name\": \"Bruce Wayne\", \"phone\": \"555-0199\", \"address\": \"Gotham Heights\"}"
+                }
+            }
+        },
+        {
+            "name": "2. Create Incident (Embed Caller)",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": {
+                    "raw": "http://localhost:5000/api/incidents",
+                    "protocol": "http"
+                },
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"type\": \"Crime\", \"location\": \"1st Avenue Bank\", \"severity\": \"Critical\", \"caller\": {\"caller_id\": \"<INSERT_CALLER_ID_HERE>\", \"name\": \"Bruce Wayne\", \"phone\": \"555-0199\", \"address\": \"Gotham Heights\"}}"
+                }
+            }
+        },
+        {
+            "name": "3. Get Active Incidents",
+            "request": {
+                "method": "GET",
+                "url": "http://localhost:5000/api/incidents/active"
+            }
+        },
+        {
+            "name": "4. Get Dashboard Stats (Aggregation)",
+            "request": {
+                "method": "GET",
+                "url": "http://localhost:5000/api/stats"
+            }
+        },
+        {
+            "name": "5. Get Available Units",
+            "request": {
+                "method": "GET",
+                "url": "http://localhost:5000/api/units/available"
+            }
+        },
+        {
+            "name": "6. Assign Unit Atomically",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                    }
+                ],
+                "url": "http://localhost:5000/api/incidents/assign-unit",
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\"incident_id\": \"<INSERT_INCIDENT_ID>\", \"unit_id\": \"<INSERT_UNIT_ID>\", \"unit_type\": \"Police Patrol Unit\"}"
+                }
+            }
+        }
+    ]
+}
